@@ -11,7 +11,8 @@ DEBUG = False
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 ROOT_URLCONF = "backend.urls"
-INSTALLED_APPS = ["rest_framework", "interlock"]
+INSTALLED_APPS = ["rest_framework", "drf_spectacular", "interlock"]
+TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True}]
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -27,10 +28,33 @@ USE_TZ = True
 TIME_ZONE = "UTC"
 
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "UNAUTHENTICATED_USER": None,
     "EXCEPTION_HANDLER": "interlock.api_errors.handle_api_exception",
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Factory Traffic Interlock API",
+    "DESCRIPTION": "Junction simulation, telemetry, controller feedback, and operator control.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SWAGGER_UI_DIST": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0",
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "persistAuthorization": False,
+        "requestSnippetsEnabled": False,
+    },
+    "ENUM_NAME_OVERRIDES": {
+        "InterlockPhase": "interlock.domain.Phase",
+        "SignalColor": ["RED", "YELLOW", "GREEN"],
+    },
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "operatorBearer": {"type": "http", "scheme": "bearer"},
+        },
+    },
 }
 
 INTERLOCK_OPERATOR_TOKEN = os.environ.get("INTERLOCK_OPERATOR_TOKEN", "")

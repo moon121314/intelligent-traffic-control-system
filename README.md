@@ -44,6 +44,14 @@ npm --prefix frontend run build
 
 The development base URL is `http://127.0.0.1:8000`. Use routes without trailing slashes and send JSON writes with `Content-Type: application/json`. The API is designed for the local simulator. Protected operations require `Authorization: Bearer <INTERLOCK_OPERATOR_TOKEN>`. All other operations below are available without authentication.
 
+Swagger UI is available at `http://127.0.0.1:8000/api/docs/` and the OpenAPI schema at `http://127.0.0.1:8000/api/schema/`. Swagger UI loads its assets from a CDN. Use **Authorize** to enter the operator token for protected calls. The UI keeps the token in page memory and omits it from the displayed curl command. **Try it out** sends real API requests, so use an isolated database when experimenting with writes.
+
+Validate the schema without writing an export file:
+
+```sh
+.venv/bin/python manage.py spectacular --validate --fail-on-warn >/dev/null
+```
+
 ### Endpoints
 
 | Method and path | Request | Success | Operation-specific errors and access |

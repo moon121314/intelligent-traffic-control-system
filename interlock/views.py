@@ -7,6 +7,7 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import APIException, NotFound, PermissionDenied
 from rest_framework.response import Response
 
+from . import openapi
 from .domain import Phase
 from .models import ControllerCommand, Junction, JunctionRuntime
 from .serializers import (
@@ -73,6 +74,7 @@ def snapshot(runtime, pending):
     }
 
 
+@openapi.junctions
 @api_view(["GET", "POST"])
 def junctions(request):
     if request.method == "GET":
@@ -88,6 +90,7 @@ def junctions(request):
     return Response({"id": runtime.pk, "name": runtime.junction.name}, status=201)
 
 
+@openapi.junction_detail
 @api_view(["GET"])
 @transaction.atomic
 def junction_detail(request, junction_id):
@@ -101,6 +104,7 @@ def junction_detail(request, junction_id):
     return Response(snapshot(runtime, pending))
 
 
+@openapi.junction_commands
 @api_view(["POST"])
 def junction_commands(request, junction_id):
     serializer = OperatorCommandInput(data=request.data)
@@ -114,6 +118,7 @@ def junction_commands(request, junction_id):
     return Response(status=202)
 
 
+@openapi.controller_ack
 @api_view(["POST"])
 def controller_ack(request):
     serializer = ControllerResponseInput(data=request.data)
@@ -125,6 +130,7 @@ def controller_ack(request):
     return Response(status=202)
 
 
+@openapi.junction_history
 @api_view(["GET"])
 def junction_history(request, junction_id):
     try:
@@ -141,6 +147,7 @@ def junction_history(request, junction_id):
     return Response(list(events))
 
 
+@openapi.telemetry_events
 @api_view(["POST"])
 def telemetry_events(request):
     serializer = TelemetryInput(data=request.data)
@@ -151,6 +158,7 @@ def telemetry_events(request):
     return Response({"event_id": data["event_id"], "status": result}, status=code)
 
 
+@openapi.junction_recovery
 @api_view(["POST"])
 def junction_recovery(request, junction_id):
     authorized = operator_authorized(request)
@@ -165,6 +173,7 @@ def junction_recovery(request, junction_id):
     )
 
 
+@openapi.controller_status
 @api_view(["GET", "POST"])
 def controller_status(request, junction_id):
     if request.method == "POST":
