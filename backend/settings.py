@@ -15,7 +15,15 @@ if render_hostname := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(render_hostname)
 
 ROOT_URLCONF = "backend.urls"
-INSTALLED_APPS = ["rest_framework", "drf_spectacular", "interlock"]
+INSTALLED_APPS = ["rest_framework", "drf_spectacular", "corsheaders", "interlock"]
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+]
+CORS_ALLOWED_ORIGINS = [
+    "https://traffic-control-frontend-8key.onrender.com",
+]
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True}]
 DATABASES = {
     "default": {
