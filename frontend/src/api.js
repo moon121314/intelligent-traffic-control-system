@@ -1,3 +1,7 @@
+const apiBaseUrl = import.meta.env?.PROD
+  ? (import.meta.env.VITE_API_BASE_URL || 'https://traffic-control-api-dscm.onrender.com').replace(/\/+$/, '')
+  : '';
+
 export class ApiError extends Error {
   constructor(status, message) {
     super(message);
@@ -38,7 +42,7 @@ async function request(path, { method = 'GET', body, token, signal } = {}) {
   let response;
   let payload;
   try {
-    response = await fetch(`/api${path}`, options);
+    response = await fetch(`${apiBaseUrl}/api${path}`, options);
     if (response.headers.get('Content-Type')?.includes('application/json')) {
       payload = await response.json();
     }
