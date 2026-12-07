@@ -27,7 +27,7 @@ class RecoveryPermissionDenied(Exception):
 
 
 class JunctionService:
-    """SQLite IMMEDIATE transactions serialize writers across API and worker processes."""
+    """Serialize junction updates using database transactions and row locks."""
 
     def __init__(self, clock=timezone.now):
         self.clock = clock
@@ -371,7 +371,12 @@ class JunctionService:
 
     @staticmethod
     def _runtime(junction_id):
-        return JunctionRuntime.objects.select_related("junction").get(pk=junction_id)
+        return (
+            JunctionRuntime.objects
+            .select_for_update(of=("self",))
+            .select_related("junction")
+            .get(pk=junction_id)
+        )
 
     @staticmethod
     def _pending(runtime):

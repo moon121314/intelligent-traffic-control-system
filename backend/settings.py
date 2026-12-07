@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 from tempfile import gettempdir
 
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -9,6 +11,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or get_random_secret_key()
 DEBUG = False
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+if render_hostname := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(render_hostname)
 
 ROOT_URLCONF = "backend.urls"
 INSTALLED_APPS = ["rest_framework", "drf_spectacular", "interlock"]
@@ -22,6 +26,13 @@ DATABASES = {
         "TEST": {"NAME": str(Path(gettempdir()) / f"interlock-test-{os.getpid()}.sqlite3")},
     }
 }
+if database_url := os.environ.get("DATABASE_URL"):
+    database = dj_database_url.parse(database_url)
+    if database["ENGINE"] != "django.db.backends.postgresql":
+        raise ImproperlyConfigured("DATABASE_URL must specify a PostgreSQL database.")
+    DATABASES["default"] = database
+elif os.environ.get("RENDER") == "true":
+    raise ImproperlyConfigured("DATABASE_URL is required on Render.")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 USE_TZ = True
